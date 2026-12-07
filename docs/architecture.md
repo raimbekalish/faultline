@@ -300,6 +300,9 @@ packager builds known files into deterministic, no-replace local candidates with
 license/instructions/checksums. No release tag/upload path exists in the script.
 `internal/contracts/testdata` freezes synthetic format-1 evidence and public JSON;
 Go API tests replay those inputs through real temporary SQLite databases.
+The packager encodes that same synthetic evidence with the existing bundle
+builder for the offline gate quickstart. The maintainer smoke test verifies
+the candidate manifests and exercises the packaged executable after extraction.
 
 The parser now rejects simple-fold-equivalent JSON duplicates and invalid surrogate
 escapes, and validates central disk/reader-version/local descriptor consistency.

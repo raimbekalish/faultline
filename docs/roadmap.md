@@ -106,6 +106,7 @@ feedback. Windows remains unsupported until filesystem/signal/runtime checks exi
 - [x] Real retained 80 ms, 400 ms and SIGTERM-canceled evidence replay
 - [x] Full regression, isolated offline runtime and cross-target determinism checks
 - [x] Owner code review and merge (PR #9; remains Unreleased)
+- [x] Self-contained offline gate quickstart and extracted-archive smoke test for v0.2.0 candidates
 
 This source feature is not included in v0.1.0 binaries or assets. It changes no
 existing format-1 bundle, report, experiment spec, SQLite schema or comparison

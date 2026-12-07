@@ -135,6 +135,24 @@ containers, contexts and native listeners were removed. Actual evidence,
 candidate packages, screenshots and validation logs are retained under ignored
 `artifacts/`, not source control.
 
+## Offline gate archive smoke test
+
+For candidates with the offline gate quickstart, point the maintainer smoke test
+at an actual built archive next to its outer `SHA256SUMS`:
+
+```sh
+python3 scripts/smoke-package-release.py /path/to/faultline-bundle_VERSION_REVISION_OS_ARCH.tar.gz
+```
+
+Run with native Python on the matching host for native qualification. Pass
+`--emulated` only for a run using already configured CPU emulation on the
+archive's OS. The smoke test still runs the binary and fails if it cannot
+execute. A cross-build by itself provides build evidence only. The harness
+checks both manifests, binary identity, documented commands, JSON verdicts,
+exit codes and unchanged package inputs from a fresh extraction.
+Python is for maintainers. The packaged walkthrough uses the executable and
+bundled files alone.
+
 ## Reproducible source demonstration
 
 Requires the full-platform prerequisites above. Use a **new** database/output

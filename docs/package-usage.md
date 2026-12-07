@@ -18,6 +18,39 @@ a newer minimum macOS than the offline tool; consult release qualification notes
 
 ## Portable offline tool (all package variants)
 
+### Offline gate quickstart
+
+Run each command from the extracted package directory. The last two
+evaluations intentionally return nonzero, so run the commands individually
+or capture their exit codes explicitly in shell scripts.
+
+```sh
+./faultline-bundle verify examples/offline-gate/synthetic-sample.flb
+./faultline-bundle evaluate examples/offline-gate/synthetic-sample.flb --policy examples/offline-gate/pass.json
+./faultline-bundle evaluate examples/offline-gate/synthetic-sample.flb --policy examples/offline-gate/fail.json
+./faultline-bundle evaluate examples/offline-gate/synthetic-sample.flb --policy examples/offline-gate/indeterminate.json
+```
+
+The bundle is synthetic and illustrative. It represents a completed run with
+confirmed proxy cleanup and two invented HTTP 200 observations per phase.
+The fault samples are 1 ms and 5 ms, giving a nearest-rank p95 of 5 ms.
+
+| Policy | JSON `status` | Exit | Meaning |
+| --- | --- | --- | --- |
+| `pass.json` | PASS | 0 | Two fault samples meet the count requirement, and p95 meets the inclusive 5 ms bound. |
+| `fail.json` | FAIL | 3 | Evidence is sufficient, and p95 exceeds the stricter 4 ms bound. |
+| `indeterminate.json` | INDETERMINATE | 4 | The policy requires three fault samples, so two cannot support a decision. |
+
+For your own finalized `.flb`, pass its path to `verify`, then use
+`./faultline-bundle evaluate /path/to/run.flb --policy /path/to/policy.json`.
+Copy an example policy and choose sample counts and thresholds for your experiment.
+Invalid evidence or policy is an error (exit 1). Usage errors exit 2.
+The examples teach policy behavior. These thresholds apply only to the
+recorded observations and provide no universal reliability or SLO guarantee.
+The quickstart needs only the extracted files and a compatible executable.
+
+### Other offline commands
+
 No installation, Docker, SQLite, collector, network or account is needed:
 
     ./faultline-bundle --version
