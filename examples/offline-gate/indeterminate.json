@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "require_complete": true,
+  "require_cleanup": true,
+  "phases": {
+    "fault": { "min_samples": 3, "max_p95_ms": 5 }
+  }
+}

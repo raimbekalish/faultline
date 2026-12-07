@@ -20,6 +20,43 @@ def run(*args, **kwargs):
     return subprocess.check_output(args, cwd=ROOT, text=True, **kwargs).strip()
 
 
+def quickstart_files(go, host):
+    osname, arch = host.split("/")
+    env = dict(os.environ, GOOS=osname, GOARCH=arch, CGO_ENABLED="0")
+    bundle = subprocess.check_output(
+        [go, "run", "./internal/contracts/cmd/fixture-bundle"], cwd=ROOT, env=env
+    )
+    prefix = "examples/offline-gate/"
+    files = {prefix + "synthetic-sample.flb": (bundle, 0o644)}
+    for name in ("pass.json", "fail.json", "indeterminate.json"):
+        path = prefix + name
+        files[path] = ((ROOT / path).read_bytes(), 0o644)
+    return files
+
+
+def package_files(metadata, binaries, quickstart, assets=False):
+    files = {name: (data, 0o755) for name, data in binaries.items()}
+    files["LICENSE"] = ((ROOT / "LICENSE").read_bytes(), 0o644)
+    files["VERSION.json"] = ((json.dumps(metadata, sort_keys=True, indent=2) + "\n").encode(), 0o644)
+    files["USAGE.md"] = ((ROOT / "docs/package-usage.md").read_bytes(), 0o644)
+    files.update(quickstart)
+    if assets:
+        dist = ROOT / "web/dist"
+        if not (dist / "index.html").is_file():
+            raise ValueError("build web/dist first: make frontend-check")
+        for path in sorted(dist.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("symlink in assets")
+            if path.is_file():
+                files["web/dist/" + path.relative_to(dist).as_posix()] = (path.read_bytes(), 0o644)
+        for name in ("latency.json", "timeouts.json"):
+            files["examples/" + name] = ((ROOT / "examples" / name).read_bytes(), 0o644)
+    files["SHA256SUMS"] = ("".join(
+        f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, (data, _) in sorted(files.items())
+    ).encode(), 0o644)
+    return files
+
+
 def archive(path, files, epoch):
     """Known regular byte payloads only; stable order, modes, ownership and gzip."""
     with path.open("xb") as raw:
@@ -70,6 +107,7 @@ def main():
     host = run(go, "env", "GOHOSTOS") + "/" + run(go, "env", "GOHOSTARCH")
     if args.local and host not in TARGETS:
         parser.error("native package target is outside the evaluated platform matrix")
+    quickstart = quickstart_files(go, host)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".candidate-", dir=output.parent) as tmp:
         tmp = Path(tmp)
@@ -86,22 +124,7 @@ def main():
             return dest.read_bytes()
         def package(component, target, binaries, assets=False):
             metadata = {"schema_version": 1, "component": component, "version": args.version, "revision": revision, "source_epoch": epoch, "target": target, "go_toolchain": run(go, "version"), "cgo": component == "faultline-local", "frontend_lock_sha256": hashlib.sha256((ROOT / "web/package-lock.json").read_bytes()).hexdigest() if assets else None}
-            files = {name: (data, 0o755) for name, data in binaries.items()}
-            files["LICENSE"] = ((ROOT / "LICENSE").read_bytes(), 0o644)
-            files["VERSION.json"] = ((json.dumps(metadata, sort_keys=True, indent=2) + "\n").encode(), 0o644)
-            files["USAGE.md"] = ((ROOT / "docs/package-usage.md").read_bytes(), 0o644)
-            if assets:
-                dist = ROOT / "web/dist"
-                if not (dist / "index.html").is_file():
-                    raise ValueError("build web/dist first: make frontend-check")
-                for path in sorted(dist.rglob("*")):
-                    if path.is_symlink():
-                        raise ValueError("symlink in assets")
-                    if path.is_file():
-                        files["web/dist/" + path.relative_to(dist).as_posix()] = (path.read_bytes(), 0o644)
-                for name in ("latency.json", "timeouts.json"):
-                    files["examples/" + name] = ((ROOT / "examples" / name).read_bytes(), 0o644)
-            files["SHA256SUMS"] = (("".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, (data, _) in sorted(files.items()))).encode(), 0o644)
+            files = package_files(metadata, binaries, quickstart, assets)
             name = f"{component}_{args.version}_{revision[:12]}_{target.replace('/', '_')}.tar.gz"
             archive(stage / name, files, epoch)
         offline = {}

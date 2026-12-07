@@ -245,7 +245,12 @@ causality claim. See [comparison rules and examples](docs/evidence.md#offline-co
 ## Offline reliability gates — Unreleased
 
 Milestone 7 source adds explicit policy decisions for validated bundles. **This
-command is not in the v0.1.0 release binaries.** Build it from the current source:
+command is not in the v0.1.0 release binaries.** New local candidates built from
+source include a synthetic bundle, three policies and a walkthrough in
+`USAGE.md`. The extracted-package smoke test exercises the actual candidate
+binary. See the [package quickstart](docs/package-usage.md#offline-gate-quickstart)
+and [candidate verification](docs/release.md#offline-gate-archive-smoke-test).
+To evaluate your own evidence from a source build:
 
 ```sh
 make offline
