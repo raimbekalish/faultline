@@ -1,10 +1,11 @@
 # Installation and demonstration
 
-Check the repository's [Releases page](https://github.com/raimbekalish/faultline/releases)
-for current availability. For a published release, obtain its matching archive and outer
-SHA256SUMS. Before publication, use reviewed source as described below or an
-owner-approved candidate. Do not use an assumed download URL or unreviewed PR head.
-The [v0.2.0 notes](releases/v0.2.0.md) describe proposed contents and qualification.
+[Download Faultline v0.2.0](https://github.com/raimbekalish/faultline/releases/tag/v0.2.0)
+for offline evidence verification, inspection, comparison, and reliability gates.
+Choose one archive and its accompanying `SHA256SUMS`. Full fault experiments use
+the [source workflow](#full-experiment-demonstration).
+See the [v0.2.0 release notes](releases/v0.2.0.md) for scope and qualification.
+
 The historical 2026-10-25 qualification archives lack required notices and must
 not be distributed; see [the dated validation record](validation.md).
 
@@ -27,31 +28,33 @@ imply publisher authentication or guaranteed permission under managed policies.
 
 ## Verify and extract a package
 
-Choose your target's exact archive filename from the actual Release or approved
-candidate inventory, and use its matching outer manifest. Do not mix revisions.
-Replace EXACT_ARCHIVE_FILENAME.tar.gz below; it is a placeholder, not a download
-name or a guessed release revision. From the archive's directory:
+From the directory containing the downloaded archive and outer manifest, run
+the block below. The example selects macOS ARM64. Set `archive_file` to the
+exact filename for your target. The block stops if either checksum check fails.
 
 ```sh
-# Compare this result with the matching outer SHA256SUMS line:
-archive_file='EXACT_ARCHIVE_FILENAME.tar.gz'
-shasum -a 256 "$archive_file"
-# Linux uses sha256sum. Hash equality does not authenticate the publisher.
+(
+set -eu
+archive_file='faultline-bundle_0.2.0_5a719aa8fd7d_darwin_arm64.tar.gz'
+case "$(uname -s)" in
+  Darwin) checksum() { shasum -a 256 "$@"; } ;;
+  Linux) checksum() { sha256sum "$@"; } ;;
+  *) printf '%s\n' 'Use macOS or Linux for this walkthrough.' >&2; exit 1 ;;
+esac
+actual=$(checksum "$archive_file")
+grep -Fx -- "$actual" SHA256SUMS
 mkdir faultline-offline
+tar -xzf "$archive_file" -C faultline-offline
 cd faultline-offline
-tar -xzf "../$archive_file"
-shasum -a 256 -c SHA256SUMS
-cat VERSION.json
-cat USAGE.md
+checksum -c SHA256SUMS
 ./faultline-bundle --version
+)
 ```
 
-Extract into a new directory you own. A release manifest must list exactly its
-published asset selection; do not expect the withheld native package. Historical
-candidate manifests can include it. Verify the relevant line when you have only
-one archive.
-The member manifest is checked from inside the extracted package. Checksums detect
-accidental inconsistency, not coordinated replacement of assets and hashes.
+Use a new extraction directory you own. SHA-256 checksums verify file integrity
+and consistency. They do not authenticate the publisher. Open `USAGE.md` in the
+extracted directory or follow the [offline quickstart](../README.md#offline-quickstart)
+for the synthetic evidence and all three verdicts.
 
 Inspect real evidence copied from another machine:
 
@@ -69,29 +72,24 @@ eligibility and reasons before using deltas. Recorded condition equality does no
 prove controlled execution, independent replication or statistical significance.
 See [evidence semantics](evidence.md).
 
-For packages with the offline gate quickstart, follow `USAGE.md` to
-verify the included synthetic bundle and try all three evaluator outcomes.
 The v0.1.0 binaries lack `evaluate` and the packaged quickstart.
 
 ## Reviewed-source fallback
 
 Build prerequisites: Git and Go 1.26.8. A first build can need module downloads;
 this is distinct from the network-independent executable. No C compiler or SQLite
-is needed for this tool. Before publication, obtain the full reviewed commit SHA
-from the maintainer. After publication, use the source revision recorded in the
-release's VERSION.json and cross-check it against the official source/release
-record. Checksums and metadata do not authenticate that source. Replace the
-FULL_REVIEWED_COMMIT_SHA placeholder and set the build label to the reviewed
-version or a development label. Use the approved revision for the package you
-intend to reproduce:
+is needed for this tool. The example builds the reviewed v0.2.0 revision.
+For another release, cross-check the full revision in its `VERSION.json` against
+the official source and release record. Checksums and metadata do not authenticate
+the source.
 
 ```sh
 (
 set -eu
 git clone https://github.com/raimbekalish/faultline.git
 cd faultline
-reviewed_revision='FULL_REVIEWED_COMMIT_SHA'
-reviewed_version='REVIEWED_VERSION_OR_DEVELOPMENT_LABEL'
+reviewed_revision='5a719aa8fd7d4a62847c2e3e78dae5cb4b39b4e1'
+reviewed_version='0.2.0'
 git switch --detach "$reviewed_revision"
 test "$(git rev-parse HEAD)" = "$reviewed_revision"
 source_revision=$(git rev-parse HEAD)
@@ -115,11 +113,15 @@ may need network access initially. No Docker socket is mounted into containers.
 Use a **new** output directory and retain your evidence:
 
 ```sh
-mkdir -p artifacts/demo-v010
+(
+set -eu
+mkdir -p artifacts
+mkdir artifacts/demo-v020
 ./scripts/experiment.sh run -spec examples/latency.json \
-  -db artifacts/demo-v010/history.sqlite > artifacts/demo-v010/latency.json
+  -db artifacts/demo-v020/history.sqlite > artifacts/demo-v020/latency.json
 ./scripts/experiment.sh --tracing run -spec examples/timeouts.json \
-  -db artifacts/demo-v010/history.sqlite > artifacts/demo-v010/timeouts.json
+  -db artifacts/demo-v020/history.sqlite > artifacts/demo-v020/timeouts.json
+)
 ```
 
 Each command tears down its owned stack. For export/dashboard from source,
@@ -128,18 +130,18 @@ standalone offline bundle inspection:
 
 ```sh
 make cli offline
-./artifacts/bin/faultline history list -db artifacts/demo-v010/history.sqlite
+./artifacts/bin/faultline history list -db artifacts/demo-v020/history.sqlite
 ```
 
 Choose the 80 ms and 400 ms history IDs from that output, replacing LEFT_ID/RIGHT_ID:
 
 ```sh
-./artifacts/bin/faultline bundle export -db artifacts/demo-v010/history.sqlite \
-  -out artifacts/demo-v010/left.flb LEFT_ID
-./artifacts/bin/faultline bundle export -db artifacts/demo-v010/history.sqlite \
-  -out artifacts/demo-v010/right.flb RIGHT_ID
-./artifacts/bin/faultline-bundle compare artifacts/demo-v010/left.flb artifacts/demo-v010/right.flb
-./scripts/dashboard.sh -db artifacts/demo-v010/history.sqlite -ttl 30m
+./artifacts/bin/faultline bundle export -db artifacts/demo-v020/history.sqlite \
+  -out artifacts/demo-v020/left.flb LEFT_ID
+./artifacts/bin/faultline bundle export -db artifacts/demo-v020/history.sqlite \
+  -out artifacts/demo-v020/right.flb RIGHT_ID
+./artifacts/bin/faultline-bundle compare artifacts/demo-v020/left.flb artifacts/demo-v020/right.flb
+./scripts/dashboard.sh -db artifacts/demo-v020/history.sqlite -ttl 30m
 ```
 
 Open the exact printed loopback URL. The dashboard reads persisted evidence with
@@ -154,11 +156,29 @@ failures; 400 ms fault mean 252.369658 ms, 5/5 HTTP504; baseline/recovery all su
 These are recorded examples, not predictions or causal/significance claims.
 Temporary Jaeger traces disappear at teardown; references do not keep them alive.
 
+## Interrupted-run cleanup
+
+Ctrl-C/SIGTERM request cleanup. SIGKILL, Docker failure, or a host crash can leave
+resources behind. If interrupted forcibly, use `docker compose ls -a` to identify
+the exact project created by your run. From the source checkout, replace
+`REPLACE_WITH_OWNED_PROJECT` with that project name before running:
+
+```sh
+project='REPLACE_WITH_OWNED_PROJECT'
+test "$project" != 'REPLACE_WITH_OWNED_PROJECT' &&
+  FAULTLINE_PROJECT="$project" docker compose -p "$project" \
+  -f deploy/compose.yaml -f deploy/compose.tracing.yaml -f deploy/compose.ui.yaml \
+  down --volumes --remove-orphans --timeout 12
+```
+
+Use all three files even if tracing was disabled: this also selects any optional
+Jaeger container and viewer network left by an interrupted run. Teardown does not
+create missing services. Never substitute another project's name.
+
 ## Native package decision
 
 The historical 2026-10-25 macOS ARM64 CLI/dashboard candidate passed tests on macOS
 26.6.2, but its CGO executables embed minimum macOS **26.0** / SDK 26.5. The offline
 binaries' embedded 12.0 minimum is different and is not a tested-old-OS claim.
-Unsigned distribution and this narrow native OS qualification make the local
-package unsuitable as a default first-release asset. Keep it separate unless the
-owner explicitly accepts the limitations and approves a qualified distribution.
+The v0.2.0 binary release ships the four offline archives and their checksum
+manifest. Use the source checkout for the native CLI and dashboard.

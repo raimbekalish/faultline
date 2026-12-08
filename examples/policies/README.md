@@ -1,4 +1,4 @@
-# Illustrative policies — Unreleased
+# Illustrative policies
 
 These policies require the source implementation of `faultline-bundle evaluate`;
 they do not work with v0.1.0 binaries. Build with `make offline`.
@@ -18,4 +18,4 @@ applies only to the specified conditions and recorded observations.
 ```
 
 Bounds are inclusive; failure rates are fractions. Missing/partial/insufficient
-data is INDETERMINATE, never zero-filled. See [the full policy contract](../../docs/evidence.md#offline-reliability-gates--unreleased).
+data is INDETERMINATE, never zero-filled. See [the full policy contract](../../docs/evidence.md#offline-reliability-gates).

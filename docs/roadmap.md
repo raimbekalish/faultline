@@ -92,12 +92,12 @@ packaging and a broader archive-compatibility matrix remain separate work.
 - [x] Explicit owner authorization before the first tag, Release and asset upload
 
 v0.1.0 is published with four offline packages and SHA256SUMS after owner approval;
-the native package remains withheld. No GitHub Actions were enabled. Further
+the native package remained outside that release. GitHub Actions was added in milestone 7. Further
 release work should qualify independent builders/OS versions and native
 Linux/Intel local packages, decide artifact authenticity/distribution policy, and collect external clean-install
 feedback. Windows remains unsupported until filesystem/signal/runtime checks exist.
 
-## 7 — Offline reliability gates (Unreleased)
+## 7 — Offline reliability gates (released in v0.2.0)
 
 - [x] Strict bounded schema-1 policies with explicit lifecycle requirements
 - [x] Pure deterministic evaluation using shared evidence/statistics validators
@@ -105,14 +105,14 @@ feedback. Windows remains unsupported until filesystem/signal/runtime checks exi
 - [x] Versioned per-condition results and distinct PASS/FAIL/INDETERMINATE exits
 - [x] Real retained 80 ms, 400 ms and SIGTERM-canceled evidence replay
 - [x] Full regression, isolated offline runtime and cross-target determinism checks
-- [x] Owner code review and merge (PR #9; remains Unreleased)
-- [x] Self-contained offline gate quickstart and extracted-archive smoke test for v0.2.0 candidates
+- [x] Owner code review and merge (PR #9)
+- [x] Self-contained offline gate quickstart and extracted-archive smoke test
 - [x] GitHub Actions with backend, frontend, and native offline smoke jobs
-- [x] [End-to-end qualification and release notes](releases/v0.2.0.md) for the current candidate source
-- [ ] Review the release preparation, then rebuild and verify the final release revision
-- [ ] Approve the macOS distribution scope and authorize publication separately
+- [x] [End-to-end qualification and release notes](releases/v0.2.0.md)
+- [x] Rebuild and runtime-test all four final archives from the release revision
+- [x] Approve unsigned macOS distribution and [publish v0.2.0](https://github.com/raimbekalish/faultline/releases/tag/v0.2.0)
 
-This source feature is not included in v0.1.0 binaries or assets. It changes no
+The evaluator first shipped in v0.2.0. It changes no
 existing format-1 bundle, report, experiment spec, SQLite schema or comparison
 semantics. Broader policy languages, dashboard execution and statistical/SLO
 claims remain outside this milestone.
