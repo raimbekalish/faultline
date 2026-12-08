@@ -256,7 +256,7 @@ points and nullable relative percentages. No bundle, report or database migratio
 No dashboard/API expansion. See [ADR 0006](decisions/0006-offline-evidence-comparison.md)
 and [offline comparison](evidence.md#offline-comparison--result-schema-1).
 
-## Offline reliability gates (Unreleased)
+## Offline reliability gates
 
 ```text
 local policy JSON → bounded strict decoder → validated Policy

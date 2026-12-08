@@ -23,12 +23,11 @@ containing Go source, since `go vet ./...` and `go test ./...` also discover
 untracked Go packages. On macOS, if the filesystem tests reject a symlinked
 temporary path, point `TMPDIR` at a new private directory with a canonical path.
 
-Native Linux AMD64 and macOS ARM64 are the workflow's intended runtime coverage.
-Consult the [Actions runs](https://github.com/raimbekalish/faultline/actions/workflows/ci.yml)
-for observed results. Earlier local candidate checks exercised macOS ARM64
-natively and macOS AMD64 through Rosetta. Cross-builds do not qualify the other
-archives. Local extraction does not qualify downloaded macOS packages under
-Gatekeeper. See the [release limitations](release.md#platform-evidence).
+The [v0.2.0 release-commit run](https://github.com/raimbekalish/faultline/actions/runs/47963536596)
+passed native Linux AMD64 and macOS ARM64 smoke tests using CI-built archives.
+The [published archive matrix](releases/v0.2.0.md#final-distribution-verification)
+records separate runtime tests of the exact released files. Local extraction
+does not qualify quarantined macOS downloads under Gatekeeper.
 
 ## Use an offline gate in your pipeline
 

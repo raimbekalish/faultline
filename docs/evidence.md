@@ -260,14 +260,14 @@ fraction-valued failure-rate deltas and behavior. See
 [ADR 0006](decisions/0006-offline-evidence-comparison.md) and the validation record
 for actual native/network-disabled comparisons and remaining test limits.
 
-## Offline reliability gates — Unreleased
+## Offline reliability gates
 
-Milestone 7 adds `evaluate` in source. **v0.1.0 does not contain this command**;
-its tag, binaries, assets and format-1 encoding remain unchanged. Build the current
-source (`make offline`), then use this exact positional syntax:
+`evaluate` shipped in v0.2.0 and reads existing format-1 bundles. Download the
+[offline tool](https://github.com/raimbekalish/faultline/releases/tag/v0.2.0)
+or build it from source with `make offline`. From the extracted package:
 
 ```sh
-./artifacts/bin/faultline-bundle evaluate RUN.flb --policy reliability.json
+./faultline-bundle evaluate RUN.flb --policy reliability.json
 ```
 
 `RUN.flb` independently passes the existing archive, checksum, schema and

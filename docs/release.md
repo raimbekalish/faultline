@@ -2,7 +2,7 @@
 
 This guide describes the publication process, not current release availability.
 Check the repository's [Releases page](https://github.com/raimbekalish/faultline/releases).
-See [v0.2.0 preparation](releases/v0.2.0.md), [v0.1.0 release notes](releases/v0.1.0.md), [installation/demo](install.md), and
+See [v0.2.0 release notes](releases/v0.2.0.md), [v0.1.0 release notes](releases/v0.1.0.md), [installation/demo](install.md), and
 [dated validation records](validation.md).
 
 ## Historical pre-publication gate — 2026-10-25 PDT
