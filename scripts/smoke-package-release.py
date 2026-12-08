@@ -2,6 +2,8 @@
 """Run the offline quickstart from a verified, locally built candidate archive."""
 
 import argparse
+import ctypes
+import errno
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -70,6 +72,47 @@ def invoke(root, args, expected):
     return json.loads(result.stdout)
 
 
+def darwin_process_is_translated():
+    # Query this Python process. Running /usr/sbin/sysctl would query a different process.
+    try:
+        sysctl = ctypes.CDLL(None, use_errno=True).sysctlbyname
+    except AttributeError as error:
+        raise OSError("cannot query macOS process translation") from error
+    sysctl.argtypes = (ctypes.c_char_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t),
+                       ctypes.c_void_p, ctypes.c_size_t)
+    sysctl.restype = ctypes.c_int
+    translated = ctypes.c_int()
+    size = ctypes.c_size_t(ctypes.sizeof(translated))
+    ctypes.set_errno(0)
+    result = sysctl(b"sysctl.proc_translated", ctypes.byref(translated), ctypes.byref(size), None, 0)
+    if result != 0:
+        error = ctypes.get_errno()
+        # Apple's documented native fallback when the kernel has no translation flag.
+        if result == -1 and error == errno.ENOENT:
+            return False
+        raise OSError(error, "cannot query macOS process translation")
+    require(size.value == ctypes.sizeof(translated) and translated.value in (0, 1),
+            "ambiguous macOS process translation status")
+    return translated.value == 1
+
+
+def runtime_label(target, emulated):
+    target_os, target_arch = target.split("/")
+    host_os = platform.system().lower()
+    machine = platform.machine().lower()
+    host_arch = {"aarch64": "arm64", "x86_64": "amd64"}.get(machine, machine)
+    arches = {"amd64", "arm64"}
+    require(host_os in {"linux", "darwin"} and target_os == host_os
+            and {target_arch, host_arch} <= arches and (emulated or target_arch == host_arch),
+            f"not executed: {target} archive on {host_os}/{host_arch}; "
+            "use a matching runtime or explicit --emulated for configured same-OS emulation")
+    if host_os == "darwin" and darwin_process_is_translated():
+        require(host_arch == "amd64" and target_arch == "amd64",
+                "use native ARM64 Python for an ARM64 archive under macOS")
+        require(emulated, "Python is running under Rosetta; rerun with --emulated")
+    return "emulated" if emulated else "native"
+
+
 def run(archive, emulated):
     outer = checksums(archive.parent / "SHA256SUMS")
     require(sha256(archive) == outer.get(archive.name), f"outer checksum mismatch: {archive.name}")
@@ -83,17 +126,12 @@ def run(archive, emulated):
 
         metadata = json.loads((root / "VERSION.json").read_bytes())
         target_os, target_arch = metadata["target"].split("/")
-        host_os = platform.system().lower()
-        machine = platform.machine().lower()
-        host_arch = {"aarch64": "arm64", "x86_64": "amd64"}.get(machine, machine)
-        require(target_os == host_os and (emulated or target_arch == host_arch),
-                f"not executed: {metadata['target']} archive on {host_os}/{host_arch}; "
-                "use a matching runtime or explicit --emulated for configured same-OS emulation")
+        label = runtime_label(metadata["target"], emulated)
         version = invoke(root, ("--version",), 0)
         require((version["os"], version["arch"], version["cgo_enabled"], version["version"], version["revision"])
                 == (target_os, target_arch, "0", metadata["version"], metadata["revision"]),
                 "offline binary identity disagrees with package metadata")
-        print(f"{metadata['target']} {'emulated' if emulated else 'native'} runtime")
+        print(f"{metadata['target']} {label} runtime")
 
         usage = (root / "USAGE.md").read_text(encoding="utf-8").splitlines()
 

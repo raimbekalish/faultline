@@ -157,8 +157,8 @@ cancellation:
 ./scripts/experiment.sh test
 ```
 
-With Go 1.26.8, a C compiler (CGO enabled) and Python 3.10+, `make check` runs formatting verification, vet and unit
-race tests, plus shell endpoint-selection regressions. The shell checks can run
+With Go 1.26.8, a C compiler (CGO enabled) and Python 3.10+, `make check` runs
+formatting verification, vet, unit race tests, packaging and shell checks. The shell checks can run
 alone with `sh scripts/test-wrapper.sh`. Without host Go:
 
 ```sh
@@ -167,8 +167,9 @@ docker run --rm --network=none --cpus=2 --memory=1g faultline-dev \
   sh -c 'test -z "$(gofmt -l cmd internal)" && go vet ./... && go test -race -count=1 ./...'
 ```
 
-The integration build tag is intentionally opt-in: `go test ./...` alone does
-not prove network injection. No GitHub Actions or hosted CI is configured.
+The integration build tag is opt-in. GitHub Actions runs the backend checks,
+`make frontend-check`, and extracted-package smoke tests on Ubuntu AMD64 and
+macOS ARM64. Use the [CI guide](docs/ci.md) to reproduce those checks locally.
 
 ## Reproducible runs and history
 
@@ -267,7 +268,8 @@ JSON statuses and exit codes are **PASS / 0**, **FAIL / 3**, and
 Incomplete runs, unconfirmed cleanup and missing/insufficient observations cannot
 pass. Decisions describe these samples, not causality, significance or SLO
 compliance. Evaluation needs no Docker, SQLite, Jaeger, network or account.
-See [policy schema, reasons and examples](docs/evidence.md#offline-reliability-gates--unreleased).
+See the [policy contract](docs/evidence.md#offline-reliability-gates--unreleased)
+and a [copyable CI gate example](docs/ci.md#use-an-offline-gate-in-your-pipeline).
 
 ## Custom-service planning — Unreleased
 
