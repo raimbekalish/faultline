@@ -107,6 +107,10 @@ feedback. Windows remains unsupported until filesystem/signal/runtime checks exi
 - [x] Full regression, isolated offline runtime and cross-target determinism checks
 - [x] Owner code review and merge (PR #9; remains Unreleased)
 - [x] Self-contained offline gate quickstart and extracted-archive smoke test for v0.2.0 candidates
+- [x] GitHub Actions with backend, frontend, and native offline smoke jobs
+- [x] [End-to-end qualification and release notes](releases/v0.2.0.md) for the current candidate source
+- [ ] Review the release preparation, then rebuild and verify the final release revision
+- [ ] Approve the macOS distribution scope and authorize publication separately
 
 This source feature is not included in v0.1.0 binaries or assets. It changes no
 existing format-1 bundle, report, experiment spec, SQLite schema or comparison

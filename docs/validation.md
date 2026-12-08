@@ -2092,3 +2092,73 @@ reviewed real invocation/response and authenticated host/worker binding, feasibl
 qualified continuity, lost-response/restart reconciliation, reviewed catalog builds
 and provenance, adversarial isolation/conformance, and exact-resource whole-lab
 teardown with durable cleanup/reservation-release certification.
+
+## v0.2.0 end-to-end qualification — 2026-12-07
+
+Source `9442c4f5a472e548b79b004373f7f3030c620c46`, built from clean main.
+The [push-to-main CI run](https://github.com/raimbekalish/faultline/actions/runs/47956886142)
+passed backend, frontend, Linux AMD64 smoke and macOS ARM64 smoke. Those
+checks cover the same source as the locally built `0.2.0-rc.1` candidates
+with separate build outputs. The offline release inventory, checksums,
+revision/version metadata, bundled examples, and third-party notices were
+verified in all four exact local archives. Runtime modes are recorded in
+the [v0.2.0 notes](releases/v0.2.0.md#recorded-end-to-end-qualification).
+
+The experiment environment was macOS 26.6.2 ARM64, Docker Desktop with an
+ARM64 Linux engine (Docker 29.8.0, Compose v5.5.1), Go 1.26.8,
+Python 3.12.6 and Node 24.11.0. Two supported wrapper invocations wrote a
+new SQLite database. The loopback Jaeger viewer was enabled only for the
+timeout run.
+
+```sh
+# From the verified source checkout. Use a new directory under ignored artifacts/.
+evidence_dir=$(mktemp -d "$PWD/artifacts/v020-demo.XXXXXXXX")
+./scripts/experiment.sh run -spec examples/latency.json \
+  -db "$evidence_dir/history.sqlite" >"$evidence_dir/latency.json"
+./scripts/experiment.sh --tracing --view run -spec examples/timeouts.json \
+  -db "$evidence_dir/history.sqlite" >"$evidence_dir/timeouts.json"
+```
+
+The viewer lasts five minutes. The timeout report records references
+that can be queried during that window. Both wrapper exits were 0 after
+teardown. The engine cleanup flags were true, the owned project image tags
+were absent, and container, network and volume inventories matched the
+pre-run inventory. Existing images were preserved. The normal pulled base
+images and build cache can remain. The Jaeger loopback listener refused
+connections after teardown.
+
+| Run and phase | HTTP count | Failure rate | p50 / p95 (ms) |
+| --- | --- | ---: | ---: |
+| 80 ms baseline | 10 × 200 | 0% | 0.302 / 0.613 |
+| 80 ms fault | 10 × 200 | 0% | 84.136 / 86.306 |
+| 80 ms recovery | 10 × 200 | 0% | 0.451 / 1.127 |
+| 400 ms baseline | 5 × 200 | 0% | 0.535 / 0.730 |
+| 400 ms fault | 5 × 504 | 100% | 253.791 / 255.787 |
+| 400 ms recovery | 5 × 200 | 0% | 0.630 / 2.802 |
+
+All 15 traced observations were retrieved during the viewer window with
+matching trace and runner span IDs. Both history rows matched the source
+reports and exported to format-1 bundles. The offline verification,
+inspection, comparison, and four policy evaluations left the bundle and
+policy hashes unchanged. The two threshold failures were expected.
+The fault-phase comparison showed +169.838 ms mean, +169.481 ms p95,
+and +100 percentage points for failures. All phase measurements were
+present. The relative failure-rate change was null for the zero reference,
+and the untraced run's missing Jaeger identity remained unknown.
+
+The real-data Playwright journey passed in Chrome. It exercised the
+recorded runs, charts, raw observations, comparisons, trace references,
+pagination, and bundle download. The dashboard had one IPv4 loopback
+listener. The owned process exited 0 after shutdown, and the former
+endpoint refused connections. The browser timeout bundle matched the
+CLI export. Raw reports, logs, hashes and screenshots stay in ignored
+qualification artifacts.
+
+The clean-extraction tests exercised both macOS binaries and the two Linux
+binaries on the existing Docker Desktop Linux runtime. Linux smoke used
+read-only, non-root containers with networking disabled. All four
+candidates verified their sample and produced the expected 0/3/4 outcomes.
+The exact candidate Linux AMD64 bytes ran under emulation. Native Linux
+AMD64 coverage comes from the separate hosted build of this source.
+These checks leave downloaded macOS Gatekeeper behavior unqualified.
+The eventual release must be rebuilt and verified from its final approved revision.

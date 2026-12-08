@@ -58,8 +58,9 @@ no causality or statistical significance is claimed.
 
 Check the repository's [Releases page](https://github.com/raimbekalish/faultline/releases)
 for actual download availability; this documentation does not announce publication.
-The v0.1.0 [installation/demo](docs/install.md) supports reviewed source and published
-packages; [release notes](docs/releases/v0.1.0.md) label historical qualification.
+The [installation guide](docs/install.md) covers reviewed source and available
+packages. See [v0.1.0 release notes](docs/releases/v0.1.0.md) and
+the [v0.2.0 preparation notes](docs/releases/v0.2.0.md).
 Local package qualification is recorded in [release preparation](docs/release.md). Do not download binaries from an assumed
 release URL. A package already built from reviewed source can be extracted into a
 new directory, then used without installing build tools:
