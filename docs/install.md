@@ -1,32 +1,26 @@
-# Installation and demonstration — v0.1.0
+# Installation and demonstration
 
 Check the repository's [Releases page](https://github.com/raimbekalish/faultline/releases)
-for actual v0.1.0 availability; these instructions do not assert that a tag or
-Release exists. For a published release, obtain its matching archive and outer
+for current availability. For a published release, obtain its matching archive and outer
 SHA256SUMS. Before publication, use reviewed source as described below or an
 owner-approved candidate. Do not use an assumed download URL or unreviewed PR head.
+The [v0.2.0 notes](releases/v0.2.0.md) describe proposed contents and qualification.
 The historical 2026-10-25 qualification archives lack required notices and must
 not be distributed; see [the dated validation record](validation.md).
 
 ## Choose the offline tool
 
-Runtime evidence below is from the 2026-10-25 qualification; it is not a claim
-that every subsequent artifact or older OS version has been tested.
-
-| Package suffix | Runtime qualification | Limit |
-| --- | --- | --- |
-| `darwin_arm64` | Native macOS ARM64 | macOS 26.6.2 tested; no broad OS-version promise |
-| `darwin_amd64` | Rosetta 2 on macOS ARM64 | No physical Intel qualification |
-| `linux_arm64` | ARM64 Linux VM | No broad Linux distribution qualification |
-| `linux_amd64` | Docker AMD64 emulation | No native x86 hardware qualification |
+Choose the suffix that matches the target OS and architecture. Runtime
+evidence is revision-specific. See the matrices in the [v0.1.0 notes](releases/v0.1.0.md)
+and [v0.2.0 notes](releases/v0.2.0.md).
 
 All are CGO-disabled. The existing-bundle workflow needs no Docker, SQLite,
 collector, Go installation, network or account. Windows is unsupported.
 
 **macOS policy limitation:** no package has Developer ID signing or notarization.
-The ARM64 executable has a linker ad-hoc signature; AMD64 is unsigned. Gatekeeper
-assessment rejected the candidates even though local unquarantined execution
-worked. We did not qualify an externally downloaded/quarantined execution journey.
+The ARM64 executable has a linker ad-hoc signature. AMD64 is unsigned. Gatekeeper
+assessment rejected the v0.1.0 candidates even though local execution worked.
+An externally downloaded or quarantined execution journey remains unqualified.
 Do not disable security policy automatically. If blocked, follow organizational
 policy and consider building reviewed source locally. Source building does not
 imply publisher authentication or guaranteed permission under managed policies.
@@ -43,8 +37,8 @@ name or a guessed release revision. From the archive's directory:
 archive_file='EXACT_ARCHIVE_FILENAME.tar.gz'
 shasum -a 256 "$archive_file"
 # Linux uses sha256sum. Hash equality does not authenticate the publisher.
-mkdir faultline-v010
-cd faultline-v010
+mkdir faultline-offline
+cd faultline-offline
 tar -xzf "../$archive_file"
 shasum -a 256 -c SHA256SUMS
 cat VERSION.json
@@ -75,6 +69,10 @@ eligibility and reasons before using deltas. Recorded condition equality does no
 prove controlled execution, independent replication or statistical significance.
 See [evidence semantics](evidence.md).
 
+For packages with the offline gate quickstart, follow `USAGE.md` to
+verify the included synthetic bundle and try all three evaluator outcomes.
+The v0.1.0 binaries lack `evaluate` and the packaged quickstart.
+
 ## Reviewed-source fallback
 
 Build prerequisites: Git and Go 1.26.8. A first build can need module downloads;
@@ -83,8 +81,9 @@ is needed for this tool. Before publication, obtain the full reviewed commit SHA
 from the maintainer. After publication, use the source revision recorded in the
 release's VERSION.json and cross-check it against the official source/release
 record. Checksums and metadata do not authenticate that source. Replace the
-FULL_REVIEWED_COMMIT_SHA placeholder below; do not guess a final SHA or assume
-that the current main branch is the release source:
+FULL_REVIEWED_COMMIT_SHA placeholder and set the build label to the reviewed
+version or a development label. Use the approved revision for the package you
+intend to reproduce:
 
 ```sh
 (
@@ -92,12 +91,13 @@ set -eu
 git clone https://github.com/raimbekalish/faultline.git
 cd faultline
 reviewed_revision='FULL_REVIEWED_COMMIT_SHA'
+reviewed_version='REVIEWED_VERSION_OR_DEVELOPMENT_LABEL'
 git switch --detach "$reviewed_revision"
 test "$(git rev-parse HEAD)" = "$reviewed_revision"
 source_revision=$(git rev-parse HEAD)
 mkdir -p artifacts/bin
 CGO_ENABLED=0 go build -buildvcs=false -trimpath \
-  -ldflags="-X github.com/raimbekalish/faultline/internal/buildinfo.Version=0.1.0 -X github.com/raimbekalish/faultline/internal/buildinfo.Revision=$source_revision" \
+  -ldflags="-X github.com/raimbekalish/faultline/internal/buildinfo.Version=$reviewed_version -X github.com/raimbekalish/faultline/internal/buildinfo.Revision=$source_revision" \
   -o artifacts/bin/faultline-bundle ./cmd/faultline-bundle
 ./artifacts/bin/faultline-bundle --version
 )

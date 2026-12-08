@@ -2,7 +2,7 @@
 
 This guide describes the publication process, not current release availability.
 Check the repository's [Releases page](https://github.com/raimbekalish/faultline/releases).
-See [release notes](releases/v0.1.0.md), [installation/demo](install.md), and
+See [v0.2.0 preparation](releases/v0.2.0.md), [v0.1.0 release notes](releases/v0.1.0.md), [installation/demo](install.md), and
 [dated validation records](validation.md).
 
 ## Historical pre-publication gate — 2026-10-25 PDT
@@ -22,7 +22,7 @@ packages or infer a final release SHA from this historical checkpoint.
 ## Distribution boundaries
 
 - `faultline-bundle`: CGO-disabled Go executable, no SQLite driver/history or
-  `database/sql` dependency. It validates, inspects and compares regular bundles
+  `database/sql` dependency. It validates, inspects, compares and evaluates regular bundles
   without an account, Docker, collector or network. It never captures the current
   machine's experiment provenance. JSON output and schema-1 semantics are shared.
 - `faultline-local`: native CGO CLI, offline tool, dashboard, matching production
@@ -44,8 +44,8 @@ needed. Do not replace someone else's candidate output directory.
 
 ```sh
 # From reviewed, clean source; no publication side effects:
-python3 scripts/package-release.py --version 0.1.0 \
-  --out artifacts/release-candidates/my-candidate --local
+python3 scripts/package-release.py --version 0.2.0-rc.1 \
+  --out artifacts/release-candidates/my-candidate
 ```
 
 `FAULTLINE_GO=/absolute/path/to/go` selects the compiler. Standard GOPATH,
@@ -57,7 +57,8 @@ and builds assets afresh; it never packages an unchecked stale `web/dist`.
 
 Outputs have predictable names:
 `COMPONENT_VERSION_REVISION12_OS_ARCH.tar.gz`, plus outer `SHA256SUMS`. Each archive
-contains only known binaries/assets, LICENSE, USAGE.md, VERSION.json and member
+contains only known binaries/assets, the synthetic quickstart and policies,
+LICENSE, USAGE.md, VERSION.json and member
 SHA256SUMS. No source data, databases, traces, secrets, caches or test logs.
 `--version` prints version, full revision, Go version, OS/arch and CGO setting as
 JSON, without opening history, listening or starting an experiment.
